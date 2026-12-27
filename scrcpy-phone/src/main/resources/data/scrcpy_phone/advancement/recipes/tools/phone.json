@@ -1,0 +1,15 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "redstone": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": { "items": [{ "items": "minecraft:redstone" }] }
+    },
+    "unlocked": {
+      "trigger": "minecraft:recipe_unlocked",
+      "conditions": { "recipes": "scrcpy_phone:phone" }
+    }
+  },
+  "requirements": [["redstone", "unlocked"]],
+  "rewards": { "recipes": ["scrcpy_phone:phone"] }
+}

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #0b0b0c;
+    color: #f4f4f6;
+    font-family: "JetBrains Mono", monospace;
+    padding: 8px;
+    overflow: hidden;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(74px, 1fr));
+    gap: 6px;
+  }
+  .card {
+    background: #131316;
+    border: 1px solid #2c2c33;
+    border-radius: 6px;
+    padding: 6px 8px;
+    transition: border-color 0.2s ease;
+  }
+  .card.stale { border-color: #524322; }
+  .lbl {
+    font-size: 9px;
+    font-weight: 700;
+    color: #8c8c98;
+    letter-spacing: 0.04em;
+    margin-bottom: 2px;
+  }
+  .val {
+    font-size: 13px;
+    font-weight: 700;
+    color: #f4f4f6;
+  }
+  .ok { color: #38d996; }
+  .warn { color: #ffb020; }
+  .bad { color: #ff4d5e; }
+  .muted { color: #8c8c98; }
+</style>
+</head>
+<body>
+  <div class="grid" id="grid">
+    <div class="card"><div class="lbl">STREAM</div><div id="stream" class="val muted">—</div></div>
+    <div class="card"><div class="lbl">FPS</div><div id="fps" class="val muted">—</div></div>
+    <div class="card"><div class="lbl">DROP</div><div id="drop" class="val muted">—</div></div>
+    <div class="card"><div class="lbl">VIEWERS</div><div id="viewers" class="val muted">—</div></div>
+    <div class="card"><div class="lbl">CLIP</div><div id="clip" class="val muted">—</div></div>
+    <div class="card"><div class="lbl">MIC</div><div id="mic" class="val muted">—</div></div>
+  </div>
+<script>
+const feed=new EventSource('/events');
+feed.onmessage=e=>{
+ const d=JSON.parse(e.data);
+ function show(id,value,cls=''){
+   const el=document.getElementById(id);
+   el.textContent=value??'—';
+   el.className='val '+(value==null?'muted':cls);
+ }
+ show('stream',d.live?'LIVE':d.obs_proc?'IDLE':'OFF',d.live?'ok':'muted');
+ show('fps',d.fps);
+ show('drop',d.dropped,d.dropped>0?'bad':'');
+ document.getElementById('drop').title='Рендер '+(d.render??'—')+' · Выход '+(d.skipped??'—');
+ show('viewers',d.viewers);
+ show('clip',d.clip?'ON':'OFF',d.clip?'ok':'warn');
+ show('mic',d.mic_muted==null?null:d.mic_muted?'MUTED':'ON',d.mic_muted?'warn':'ok');
+ document.querySelectorAll('.card').forEach((c,i)=>c.classList.toggle('stale',i<3 && d.stale));
+};
+feed.onerror=()=>document.querySelectorAll('.card').forEach(c=>c.classList.add('stale'));
+</script></body></html>

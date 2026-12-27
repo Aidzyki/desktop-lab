@@ -1,0 +1,36 @@
+* { font-family: "Adwaita Sans", "Noto Sans", sans-serif; color: #f0f4fa; font-size: 14px; }
+window, textview, textview text, scrolledwindow, viewport { background: transparent; }
+#panel { background: rgba(21,25,33,0.978); border: 1px solid #454f5e; border-radius: 18px; padding: 8px 9px; }
+button { border: 0; border-radius: 11px; min-width: 32px; min-height: 32px; padding: 0;
+         background: transparent; box-shadow: none; text-shadow: none; }
+button image { color: #bac6d4; }
+button:hover { background: #303944; }
+button:hover image { color: #ffffff; }
+button#send { background: #94efcd; }
+button#send:hover { background: #bbffe4; }
+button#send image { color: #15332e; }
+button#stop, button#mode.armed { background: #573339; }
+button#stop image, button#mode.armed image { color: #ffb29d; }
+button#stop:hover { background: #75484b; }
+#placeholder { color: #9faabd; }
+#answer, #placeholder, textview { font-size: 15px; }
+#answer { font-weight: 500; padding: 3px 0; }
+textview { caret-color: #98f4d5; padding: 1px 0; }
+textview text selection, label selection { background: #376d65; color: white; }
+#previous, #detail { border-top: 1px solid #323a46; padding: 7px 3px 0 6px; }
+#full { color: #d8e3ee; padding: 3px 0; }
+#warning, #error { font-size: 13px; color: #ffd2b2; }
+#warning { padding: 0 5px 4px 7px; }
+#detail-text { font-size: 13px; color: #a5e7d6; }
+spinner { color: #92efcb; margin: 0 4px; }
+scrollbar slider { min-width: 4px; border-radius: 4px; background: #59677d; }
+scrollbar, scrollbar trough { background: transparent; }
+menu { background: #1c222c; border: 1px solid #414c5a; padding: 5px; border-radius: 13px; }
+menuitem { padding: 6px 9px; border-radius: 8px; }
+menuitem:hover { background: #324651; }
+tooltip, tooltip * { background: #242b36; color: #f4f6fb; font-size: 13px; }
+scrollbar.vertical slider { min-height: 14px; }
+scrollbar.vertical { min-height: 12px; }
+#access { color: #a2c8c3; font-size: 12px; padding: 0 4px 1px 6px; }
+button#mode.armed { background: #24463f; }
+button#mode.armed image { color: #9bf3d7; }

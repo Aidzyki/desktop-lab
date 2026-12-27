@@ -1,0 +1,51 @@
+--- a/src/whisper.cpp
++++ b/src/whisper.cpp
+@@ -6654,8 +6654,10 @@
+             if (i < (int)vad_segments->data.size() - 1) {
+                 segment_end_samples += overlap_samples;
+             }
+-            segment_end_samples = std::min(segment_end_samples, n_samples - 1);
+-            filtered_n_samples  += (segment_end_samples - segment_start_samples);
++            // Use exactly the same half-open bounds as the copy pass.
++            segment_start_samples = std::min(segment_start_samples, n_samples - 1);
++            segment_end_samples = std::min(segment_end_samples, n_samples);
++            filtered_n_samples += std::max(0, segment_end_samples - segment_start_samples);
+ 
+             WHISPER_LOG_INFO("%s: Including segment %d: %.2f - %.2f (duration: %.2f)\n",
+                 __func__, i, vad_segments->data[i].start/100.0,
+@@ -6804,6 +6806,11 @@
+         }
+     }
+ 
++    if (params.audio_ctx < 0 || params.audio_ctx > whisper_n_audio_ctx(ctx)) {
++        return -5;
++    }
++    state->exp_n_audio_ctx = params.audio_ctx;
++    bool reuse_encoder = false;
+     // auto-detect language if not specified
+     if (params.language == nullptr || strlen(params.language) == 0 || strcmp(params.language, "auto") == 0 || params.detect_language) {
+         std::vector<float> probs(whisper_lang_max_id() + 1, 0.0f);
+@@ -6813,8 +6820,12 @@
+             WHISPER_LOG_ERROR("%s: failed to auto-detect language\n", __func__);
+             return -3;
+         }
+-        state->lang_id = lang_id;
+-        params.language = whisper_lang_str(lang_id);
++        // Local dictation can restrict auto selection to the two expected languages.
++        const int ru = whisper_lang_id("ru"), en = whisper_lang_id("en");
++        state->lang_id = getenv("VOICE_RU_EN") ? (probs[ru] >= probs[en] ? ru : en) : lang_id;
++        params.language = whisper_lang_str(state->lang_id);
++        // Language detection already encoded offset zero with this context.
++        reuse_encoder = state->exp_n_audio_ctx == params.audio_ctx && !getenv("VOICE_REENCODE");
+ 
+         WHISPER_LOG_INFO("%s: auto-detected language: %s (p = %f)\n", __func__, params.language, probs[whisper_lang_id(params.language)]);
+         if (params.detect_language) {
+@@ -7013,7 +7024,7 @@
+         }
+ 
+         // encode audio features starting at offset seek
+-        if (!whisper_encode_internal(*ctx, *state, seek, params.n_threads, params.abort_callback, params.abort_callback_user_data)) {
++        if (!(reuse_encoder && seek == 0) && !whisper_encode_internal(*ctx, *state, seek, params.n_threads, params.abort_callback, params.abort_callback_user_data)) {
+             WHISPER_LOG_ERROR("%s: failed to encode\n", __func__);
+             return -6;
+         }

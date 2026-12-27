@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "id": "scrcpy_phone",
+  "version": "2.2.0",
+  "name": "Scrcpy Phone",
+  "description": "Телефон в инвентаре с живым экраном Android через scrcpy.",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["local.phone.PhoneMod"],
+    "client": ["local.phone.PhoneClient"]
+  },
+  "depends": { "fabricloader": ">=0.20.1", "minecraft": "26.4.1", "java": ">=25", "fabric-api": "*" }
+}
